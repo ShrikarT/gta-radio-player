@@ -375,25 +375,3 @@ The code is under the MIT license (see [LICENSE](LICENSE)). The MIT license cove
 does not cover the audio, the game and station names, the logos or the artwork, which belong to their
 respective owners. Grand Theft Auto and all related names, logos and artwork are trademarks of their
 owners. Some station logos are fan-made; see `public/logos/CREDITS.md`.
-
-## Support
-
-this is a free fan project, i don't make anything off it. if u want to support it, tips are appreciated
-
-ETH / EVM:
-
-```text
-0xE56317a90597888C9F6713b0bB8Ea50Bc4d78be9
-```
-
-SOL:
-
-```text
-AH7ndgDycp8w1t5nCSxxoGZsy9dTni1TjrEDnq1sM5qZ
-```
-
-BTC:
-
-```text
-bc1q8cpntyxrlt5q226lu3zxxfy2ahg5rkssyjr2hw
-```
