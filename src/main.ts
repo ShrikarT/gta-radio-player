@@ -693,7 +693,15 @@ if (touch) {
 
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
-    if (press) return endPress(); // a second finger cancels
+    if (press) {
+      // A second finger cancels the press. If the press already opened the wheel, leave it open
+      // for tapping (like letting go without dragging), or nothing could close it again.
+      if (press.opened && wheel.isOpen) {
+        sticky = true;
+        ignoreClickUntil = performance.now() + 250;
+      }
+      return endPress();
+    }
     if (wheel.isOpen || legalIsOpen() || guideIsOpen()) return;
     const t = e.target as HTMLElement;
     if (t.closest('#games, #wheel, #volume, a, button')) return;
