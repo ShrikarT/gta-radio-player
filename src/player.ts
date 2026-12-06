@@ -297,6 +297,13 @@ function listen(a: HTMLAudioElement, ev: PlayerEvents): void {
     if (mine() && current) setPlaybackState('paused');
   });
 
+  a.addEventListener('ended', () => {
+    // Backup loop if the browser fires `ended` despite audio.loop = true (e.g., #t= quirks).
+    if (!mine() || !current || userPaused) return;
+    a.currentTime = 0;
+    play();
+  });
+
   a.addEventListener('error', () => {
     if (!mine() || !current || !a.getAttribute('src')) return;
     const code = a.error?.code;

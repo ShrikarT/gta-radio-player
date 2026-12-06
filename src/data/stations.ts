@@ -38,7 +38,7 @@ export const games: Game[] = [
       { id: 'radio-76-fm', name: "Radio '76 FM", duration: 579 },
       { id: 'head-radio', name: 'Head Radio', duration: 572 },
       { id: 'the-fix-fm', name: 'The Fix FM', duration: 449 },
-      { id: 'its-unleashed-fm', name: "It's Unleashed FM", duration: 572 },
+      { id: 'its-unleashed-fm', name: "It's Unleashed FM", duration: 659 },
       { id: 'the-fergus-buckner-show-fm', name: 'The Fergus Buckner Show FM', duration: 189 },
       { id: 'brooklyn-underground-fm', name: 'Brooklyn Underground FM', duration: 523 },
     ],
