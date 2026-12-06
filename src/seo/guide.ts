@@ -95,7 +95,7 @@ export const TITLE_MAX = 60;
 export const DESCRIPTION_MIN = 140;
 export const DESCRIPTION_MAX = 160;
 /** Ends every title, so the brand is the same short suffix everywhere. */
-const BRAND = ' | gtamusic';
+const BRAND = ` | ${SITE_NAME}`;
 /** The first option that fits the description length range; the first one if none does (the tests catch it). */
 const fit = (options: string[]): string => options.find((o) => o.length >= DESCRIPTION_MIN && o.length <= DESCRIPTION_MAX) ?? options[0];
 /** The first title option that fits with the brand suffix; the last if none does (the tests catch it). */
@@ -119,7 +119,7 @@ const GAME_COPY: Record<GameId, { title: string; description: (n: number) => str
     description: (n) => `Listen to all ${n} GTA 2 radio stations free in your browser: Head Radio, KREZ, Funami FM, Lo-Fi FM and more, with their DJs and ads, live like in the game.`,
   },
   gta3: {
-    title: 'GTA 3 Radio Stations (GTA III): Listen Live, Free',
+    title: 'GTA 3 Radio Stations (GTA III): Listen Live Free',
     description: (n) => `Listen to all ${n} GTA 3 (GTA III) radio stations free in your browser: Head Radio, Game Radio, Flashback 95.6, Chatterbox FM and more, live like in the game.`,
   },
   vc: {
@@ -135,11 +135,11 @@ const GAME_COPY: Record<GameId, { title: string; description: (n: number) => str
     description: (n) => `Listen to all ${n} GTA Liberty City Stories radio stations free in your browser: Head Radio, Rise FM, The Liberty Jam, LCFR and more, live like in the game.`,
   },
   vcs: {
-    title: 'GTA Vice City Stories Radio Stations: Listen Live',
+    title: 'GTA Vice City Stories Radio Stations: Live Free',
     description: (n) => `Listen to all ${n} GTA Vice City Stories radio stations free in your browser: Flash FM, Paradise FM, VCFL, Fresh 105 FM and more, live like in the game.`,
   },
   iv: {
-    title: 'GTA 4 Radio Stations (GTA IV + EFLC): Listen Live',
+    title: 'GTA 4 Radio Stations (GTA IV, EFLC): Listen Live',
     description: (n) => `Listen to all ${n} GTA 4 radio stations, Episodes from Liberty City included: Vladivostok FM, The Vibe 98.8, Liberty Rock Radio and more, live like in the game.`,
   },
   ctw: {
@@ -166,7 +166,7 @@ const STATION_COPY: Record<string, { title: string; description: string }> = {
     description: 'Listen to Honey FM, the GTA 6 R&B station hosted by Chilli and T-Boz, live like in the game. All 52 songs listed, including TLC, Usher and Mariah Carey. Free.',
   },
   'vi/flash-fm': {
-    title: 'Flash FM (GTA 6): Listen Live + 80-Song Tracklist',
+    title: 'Flash FM (GTA 6): Listen Live, 80-Song Tracklist',
     description: 'Listen to Flash FM, the GTA 6 pop station hosted by Robyn and Alex Consani, live like in the game. 80 songs, including Charli XCX, Chappell Roan and Dua Lipa.',
   },
   'vi/back-country-radio': {
