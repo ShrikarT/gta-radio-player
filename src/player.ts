@@ -459,8 +459,11 @@ export function setMuted(m: boolean): void {
 }
 
 export function currentTime(): number | null {
-  if (!current || missing) return null;
-  return audio ? audio.currentTime : null;
+  if (!current || missing || !audio) return null;
+  // Before the header arrives the element reports 0, not the live second it is about to start at:
+  // reading that would show (and send to the lock screen) whatever song opens the recording.
+  if (audio.readyState < HTMLMediaElement.HAVE_METADATA) return null;
+  return audio.currentTime;
 }
 
 /** Jump within the current recording, e.g. over a stretch that must not play. */
