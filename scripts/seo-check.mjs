@@ -19,10 +19,12 @@ for (const f of files) {
   const url = urlOf(f);
   const h = readFileSync(f, 'utf8');
   const get = (re) => re.exec(h)?.[1];
-  const r = { url, title: get(/<title>([^<]*)<\/title>/), desc: get(/<meta name="description" content="([^"]*)"/), canon: get(/<link rel="canonical" href="([^"]*)"/) };
+  // Lengths count the text search results show, so entities like &amp; count as one character.
+  const text = (s) => s?.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const r = { url, title: text(get(/<title>([^<]*)<\/title>/)), desc: text(get(/<meta name="description" content="([^"]*)"/)), canon: get(/<link rel="canonical" href="([^"]*)"/) };
   rows.push(r);
-  if (!r.title || r.title.length > 65) fail(`${url} title ${r.title?.length}: ${r.title}`);
-  if (!r.desc || r.desc.length < 70 || r.desc.length > 165) fail(`${url} description ${r.desc?.length}: ${r.desc}`);
+  if (!r.title || r.title.length > 60) fail(`${url} title ${r.title?.length}: ${r.title}`);
+  if (!r.desc || r.desc.length < 140 || r.desc.length > 160) fail(`${url} description ${r.desc?.length}: ${r.desc}`);
   if (r.canon !== `${SITE}${url}`) fail(`${url} canonical ${r.canon}`);
   const h1 = h.match(/<h1[\s>]/g)?.length ?? 0;
   if (h1 !== 1) fail(`${url} has ${h1} h1`);

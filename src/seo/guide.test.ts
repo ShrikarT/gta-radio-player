@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { games } from '../data/stations';
-import { HOSTS, hostsOf, pageFor } from './guide';
+import { DESCRIPTION_MAX, DESCRIPTION_MIN, HOSTS, TITLE_MAX, allPages, hostsOf, pageFor } from './guide';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -30,5 +30,33 @@ describe('station hosts', () => {
     }
     // The ids GTA VI shares with older games (flash-fm, v-rock, wktt, worldwide-fm...) are covered.
     expect(shared).toEqual(expect.arrayContaining(['vc/flash-fm', 'iv/wktt', 'v/worldwide-fm']));
+  });
+});
+
+describe('titles and descriptions', () => {
+  const pages = allPages();
+
+  it('covers every page: home, each game and each station', () => {
+    expect(pages.length).toBe(1 + games.length + games.reduce((a, g) => a + g.stations.length, 0));
+  });
+
+  it(`keeps every title within ${TITLE_MAX} characters, ending in the brand`, () => {
+    for (const p of pages) {
+      expect(p.title.length, `${p.path} ${p.title}`).toBeLessThanOrEqual(TITLE_MAX);
+      expect(p.title, p.path).toMatch(/ \| gtamusic$/);
+    }
+  });
+
+  it(`keeps every description within ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX} characters`, () => {
+    for (const p of pages) {
+      expect(p.description.length, `${p.path} ${p.description}`).toBeGreaterThanOrEqual(DESCRIPTION_MIN);
+      expect(p.description.length, `${p.path} ${p.description}`).toBeLessThanOrEqual(DESCRIPTION_MAX);
+    }
+  });
+
+  it('gives every page its own title and description', () => {
+    const dupes = (k: 'title' | 'description') => pages.map((p) => p[k]).filter((v, i, all) => all.indexOf(v) !== i);
+    expect(dupes('title')).toEqual([]);
+    expect(dupes('description')).toEqual([]);
   });
 });
