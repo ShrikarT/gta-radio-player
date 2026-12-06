@@ -87,12 +87,142 @@ export const hostsOf = (g: GameId, s: string): string | undefined => HOSTS[`${g}
 const NOTES: Record<string, string> = {
   'iv/vladivostok-fm': 'It plays both the original 2008 playlist and the songs added in the 2018 update.',
 };
+/**
+ * Search snippet limits, counted on the text people see (before HTML escaping). guide.test.ts
+ * checks every page against them, and that no two pages share a title or description.
+ */
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MIN = 140;
+export const DESCRIPTION_MAX = 160;
+/** Ends every title, so the brand is the same short suffix everywhere. */
+const BRAND = ' | gtamusic';
+/** The first option that fits the description length range; the first one if none does (the tests catch it). */
+const fit = (options: string[]): string => options.find((o) => o.length >= DESCRIPTION_MIN && o.length <= DESCRIPTION_MAX) ?? options[0];
+/** The first title option that fits with the brand suffix; the last if none does (the tests catch it). */
+const titled = (options: string[]): string => {
+  const all = options.map((o) => o + BRAND);
+  return all.find((t) => t.length <= TITLE_MAX) ?? all[all.length - 1];
+};
+
+/** Hand-written title and description for each game, search phrase first; {n} in a title is the station count. */
+const GAME_COPY: Record<GameId, { title: string; description: (n: number) => string }> = {
+  gta1: {
+    title: 'GTA 1 Radio Stations: The 1997 Original, Live',
+    description: (n) => `Listen to all ${n} radio stations from the original 1997 GTA, free in your browser: N-CT FM, Head Radio, Radio '76 FM and more, live like in the game.`,
+  },
+  london: {
+    title: 'GTA London Radio Stations: 1969 & 1961, Live',
+    description: (n) => `Listen to all ${n} GTA London 1969 and 1961 radio stations free in your browser: Bush Sounds, Radio Penelope, Westminster Wireless and more, live like in-game.`,
+  },
+  gta2: {
+    title: 'GTA 2 Radio Stations: Listen to All {n} Live',
+    description: (n) => `Listen to all ${n} GTA 2 radio stations free in your browser: Head Radio, KREZ, Funami FM, Lo-Fi FM and more, with their DJs and ads, live like in the game.`,
+  },
+  gta3: {
+    title: 'GTA 3 Radio Stations (GTA III): Listen Live, Free',
+    description: (n) => `Listen to all ${n} GTA 3 (GTA III) radio stations free in your browser: Head Radio, Game Radio, Flashback 95.6, Chatterbox FM and more, live like in the game.`,
+  },
+  vc: {
+    title: 'GTA Vice City Radio Stations: Listen Live, Free',
+    description: (n) => `Listen to all ${n} GTA Vice City radio stations free in your browser: Flash FM, V-Rock, Wildstyle, Fever 105, VCPR and more, with DJs and ads, live like in-game.`,
+  },
+  sa: {
+    title: 'GTA San Andreas Radio Stations: All {n}, Live',
+    description: (n) => `Listen to all ${n} GTA San Andreas radio stations free in your browser: Radio Los Santos, Bounce FM, K-DST, K-Rose, WCTR and more, live like in the game.`,
+  },
+  lcs: {
+    title: 'GTA Liberty City Stories Radio Stations: Live',
+    description: (n) => `Listen to all ${n} GTA Liberty City Stories radio stations free in your browser: Head Radio, Rise FM, The Liberty Jam, LCFR and more, live like in the game.`,
+  },
+  vcs: {
+    title: 'GTA Vice City Stories Radio Stations: Listen Live',
+    description: (n) => `Listen to all ${n} GTA Vice City Stories radio stations free in your browser: Flash FM, Paradise FM, VCFL, Fresh 105 FM and more, live like in the game.`,
+  },
+  iv: {
+    title: 'GTA 4 Radio Stations (GTA IV + EFLC): Listen Live',
+    description: (n) => `Listen to all ${n} GTA 4 radio stations, Episodes from Liberty City included: Vladivostok FM, The Vibe 98.8, Liberty Rock Radio and more, live like in the game.`,
+  },
+  ctw: {
+    title: 'GTA Chinatown Wars Radio Stations: All {n}, Live',
+    description: (n) => `Listen to all ${n} GTA Chinatown Wars radio stations free in your browser: Sinowav FM, Deadmau5, DFA, Truth & Soul and more, live like in the game.`,
+  },
+  v: {
+    title: 'GTA 5 Radio Stations: Listen to GTA V Radio Live',
+    description: (n) => `Listen to all ${n} GTA 5 radio stations, GTA Online's included, free in your browser: Non-Stop-Pop FM, Los Santos Rock Radio, The Lab and more, live like in-game.`,
+  },
+  vi: {
+    title: 'GTA 6 Radio Stations (GTA VI): Listen Live, Free',
+    description: (n) => `Listen to all ${n} GTA 6 radio stations and podcasts free in your browser: Flash FM, Honey FM, Back Country Radio, WKTT and more, with DJs, live like in-game.`,
+  },
+};
+
+/**
+ * Hand-written copy for the station pages with the most search traffic, keyed by game and
+ * station. Artists and hosts named here are in the page's tracklist or HOSTS.
+ */
+const STATION_COPY: Record<string, { title: string; description: string }> = {
+  'vi/honey-fm': {
+    title: 'Honey FM (GTA 6): R&B Tracklist + Listen Live',
+    description: 'Listen to Honey FM, the GTA 6 R&B station hosted by Chilli and T-Boz, live like in the game. All 52 songs listed, including TLC, Usher and Mariah Carey. Free.',
+  },
+  'vi/flash-fm': {
+    title: 'Flash FM (GTA 6): Listen Live + 80-Song Tracklist',
+    description: 'Listen to Flash FM, the GTA 6 pop station hosted by Robyn and Alex Consani, live like in the game. 80 songs, including Charli XCX, Chappell Roan and Dua Lipa.',
+  },
+  'vi/back-country-radio': {
+    title: 'GTA 6 Country Radio: Back Country Radio, Live',
+    description: 'Back Country Radio is the GTA 6 country station, hosted by Morgan Wallen and Lana Del Rey. Listen live like in the game: Waylon Jennings, Loretta Lynn and more.',
+  },
+  'vi/wktt': {
+    title: 'WKTT (GTA 6): Talk Radio with Richard Bastion',
+    description: 'Listen to WKTT, the GTA 6 talk station: The Richard Bastion Show with Jason Sudeikis and Hit the Bricks, plus the ads, live like in the game. Free, no sign-up.',
+  },
+  'vi/the-wipe': {
+    title: 'The Wipe (GTA 6): Talk Radio with Dr. Nita, Live',
+    description: 'Listen to The Wipe, the GTA 6 talk station: Ask Dr. Nita with Anitta, El Otro Lado with John Leguizamo and She Got Assets, live like in the game. Free.',
+  },
+  'vi/the-sniper-of-la-perle': {
+    title: 'The Sniper of La Perle: GTA 6 Mixtape, Live',
+    description: 'Listen to The Sniper of La Perle, the unlockable GTA 6 mixtape with Kodak Black, presented by Michaël Brun. 22 songs, including Wyclef Jean, Carimi and Djakout.',
+  },
+  'sa/bounce-fm': {
+    title: 'Bounce FM (GTA San Andreas): Tracklist + Live',
+    description: 'Listen to Bounce FM, the funk station from GTA San Andreas, live like in the game. All 17 songs listed, including Zapp, Cameo, The Gap Band and Rick James.',
+  },
+  'gta3/game-fm': {
+    title: 'Game Radio (GTA 3): Hip-Hop Tracklist + Live',
+    description: 'Listen to Game Radio, the hip-hop station from GTA 3 (2001), live like in the game. Its 7 songs include Royce Da 5\'9", Black Rob and Agallah & Sean Price.',
+  },
+  'gta2/funami-fm': {
+    title: 'Funami FM (GTA 2): Listen Live + Tracklist',
+    description: 'Listen to Funami FM from GTA 2 (1999) free in your browser, live like in the game. All 4 songs listed: Toys Are Real, IDO, 4 How Much 4 and Tsunami. No sign-up.',
+  },
+  'ctw/truth-and-soul': {
+    title: 'Truth & Soul (GTA Chinatown Wars): Listen Live',
+    description: 'Listen to Truth & Soul from GTA Chinatown Wars, live like in the game: free, no sign-up. 10 songs, including El Michels Affair and Lee Fields & The Expression.',
+  },
+};
+
+/** "Burna Boy as Burna and Jay Donaldson as Palmsy" -> "Burna Boy and Jay Donaldson". */
+const realNames = (hosts: string): string => hosts.replace(/ as [^,]*?(?= and |, |$)/g, '');
+/**
+ * Song artists in tracklist order without featured artists, each once: an artist that contains
+ * one already listed (or is contained by it) counts as the same, and censored names are left out.
+ */
+const artistsOf = (songs: string[]): string[] => {
+  const out: string[] = [];
+  for (const x of songs) {
+    const a = x.includes(' \u2014 ') ? x.slice(0, x.indexOf(' \u2014 ')).split(/ (?:feat\.|ft\.|featuring|with) /i)[0] : '';
+    if (a && !a.includes('*') && !out.some((o) => o.includes(a) || a.includes(o))) out.push(a);
+  }
+  return out;
+};
+const and = (xs: string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const gameOf = (id: GameId): Game => games.find((g) => g.id === id)!;
 const label = (g: GameId): string => GAME_SEO[g].label;
 const allOf = (_g: Game): boolean => true;
-const list = (names: string[], max: number): string => (names.length > max ? `${names.slice(0, max).join(', ')} and more` : names.join(', '));
-const cut = (s: string, n: number): string => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(' ', n - 1))}…`);
 const kind = (g: Game, s: Station): string => {
   const info = songsOf(g.id, s.id);
   if (info.talk) return info.podcast ? 'podcast' : 'talk station';
@@ -126,8 +256,8 @@ const HOW =
 
 function home(): Page {
   const n = games.reduce((a, g) => a + g.stations.length, 0);
-  const title = 'GTA Radio Stations: Listen Online Free, GTA 1 to GTA 6';
-  const description = `Listen to ${n} GTA radio stations online, free, from GTA 1 to GTA 6: GTA 5, GTA 4, San Andreas, Vice City and more. Full recordings, live like in the game.`;
+  const title = titled(['GTA Radio Stations: Listen Live, GTA 1 to GTA 6']);
+  const description = `Listen to ${n} GTA radio stations free in your browser, from GTA 1 to GTA 6. Tune in mid-song like in the game, with the real DJs and ads. No sign-up.`;
   const h1 = 'GTA Radio Stations';
   const guide =
     `<p>Listen to the radio stations of every Grand Theft Auto game online, free: ${n} stations from ${games.length} games, from the original GTA (${games[0].year}) to GTA 6. ` +
@@ -177,16 +307,8 @@ function home(): Page {
 function gamePage(g: Game): Page {
   const L = label(g.id);
   const n = g.stations.length;
-  const names = g.stations.map((s) => s.name);
-  const also = GAME_SEO[g.id].also ? ` (${GAME_SEO[g.id].also})` : '';
-  let title = `${L} Radio Stations: Listen to ${allOf(g) ? 'All ' : ''}${n} Online Free`;
-  if (title.length > 60) title = `${L} Radio Stations: Listen to ${allOf(g) ? 'All ' : ''}${n} Free`;
-  // As many station names as fit in 160 characters, never cut mid-name.
-  const describe = (k: number): string =>
-    `Listen to ${allOf(g) ? 'all ' : ''}${n} ${L}${also} radio stations online, free: ${list(names, k)}. Full recordings, live like in the game.`;
-  let k = Math.min(6, n);
-  while (k > 2 && describe(k).length > 160) k--;
-  const description = describe(k);
+  const title = titled([GAME_COPY[g.id].title.replace('{n}', String(n))]);
+  const description = GAME_COPY[g.id].description(n);
   const h1 = `${L} Radio Stations`;
   const guide =
     `<p>${esc(g.title)} (${g.year}) is set in ${SETTING[g.id]}. ${allOf(g) ? `All ${n}` : n} of its radio stations play here${allOf(g) ? ' as full recordings, with their DJs, ads and songs' : ''}. ${NOTE[g.id] ?? ''}</p>` +
@@ -214,29 +336,76 @@ function gamePage(g: Game): Page {
   };
 }
 
+/** "Artist — Song" as [artist, song]; no artist when the entry is a bare title. */
+const split = (x: string): [string, string] => {
+  const i = x.indexOf(' \u2014 ');
+  return i < 0 ? ['', x] : [x.slice(0, i), x.slice(i + 3)];
+};
+
+/** A station's description from its own data: game, year, kind, hosts and tracklist. */
+function stationDescription(g: Game, s: Station, info: SongInfo, hosts: string | undefined): string {
+  const L = label(g.id);
+  if (info.podcast) {
+    const cast = hosts ? ` Cast: ${realNames(hosts).replace(/\.$/, '')}.` : '';
+    return fit([
+      `Listen to ${s.name}, an On Demand podcast from ${L}, free in your browser.${cast} Episodes play back to back, live like in the game.`,
+      `Listen to ${s.name}, an On Demand podcast from ${L}.${cast} Episodes play back to back, live like in the game.`,
+      `Listen to ${s.name}, an On Demand podcast from ${L}, free in your browser.${cast} Live like in the game.`,
+      `Listen to ${s.name}, an On Demand podcast from ${L}, free in your browser: every episode back to back, live like in the game. No sign-up.`,
+    ]);
+  }
+  if (info.talk)
+    return fit([
+      `Listen to ${s.name}, a talk radio station from ${L} (${g.year}), free in your browser. Its shows and ads play live, like in the game: you tune in mid-show.`,
+      `Listen to ${s.name}, a talk radio station from ${L} (${g.year}), free in your browser, with its shows and ads, live like in the game. No sign-up.`,
+      `Listen to ${s.name}, a ${L} (${g.year}) talk station, free in your browser, with its shows and ads, live like in the game.`,
+      `Listen to ${s.name}, a ${L} talk station, free in your browser: its shows and ads, live like in the game.`,
+    ]);
+  const songs = info.songs;
+  const artists = artistsOf(songs);
+  const host = hosts ? ` Hosted by ${realNames(hosts)}.` : '';
+  const tracklist = (k: number): string => {
+    if (!songs.length) return '';
+    if (songs.length === 1) return k > 1 ? ` Song: ${songs[0].replace(' \u2014 ', ' – ')}.` : ` Song: ${split(songs[0])[1]}.`;
+    if (k === 0) return ` Full tracklist of ${songs.length} songs.`;
+    if (artists.length <= k) return ` ${songs.length} songs by ${and(artists)}.`;
+    return ` ${songs.length} songs by ${artists.slice(0, k).join(', ')} and more.`;
+  };
+  const leads = [
+    `Listen to ${s.name} from ${L}, live like in the game.`,
+    `Listen to ${s.name} from ${L} free in your browser, live like in the game.`,
+    `Listen to ${s.name} from ${L} free in your browser, live like in the game: you tune in mid-song.`,
+    `Listen to ${s.name}, a ${L} (${g.year}) radio station, free in your browser, live like in the game: you tune in mid-song.`,
+  ];
+  const options: string[] = [];
+  for (const k of [3, 2, 1, 0])
+    for (const lead of leads) for (const tail of ['', ' No sign-up.', ' Free, no sign-up.']) options.push(`${lead}${host}${tracklist(k)}${tail}`);
+  return fit(options);
+}
+
 function stationPage(g: Game, s: Station): Page {
   const L = label(g.id);
   const info = songsOf(g.id, s.id);
   const songs = info.songs;
-  const split = (x: string): [string, string] => {
-    const i = x.indexOf(' \u2014 ');
-    return i < 0 ? ['', x] : [x.slice(0, i), x.slice(i + 3)];
-  };
-  const titles = info.podcast
-    ? [`${s.name} (${L}): Listen to the Podcast Online`, `${s.name} (${L}) Podcast`]
-    : info.talk
-    ? [`${s.name} (${L}): Listen to the Talk Station Online`, `${s.name} (${L}): Talk Radio, Listen Online`, `${s.name} (${L}) Talk Radio`]
-    : [`${s.name} (${L}): Listen Live${songs.length ? ' + Tracklist' : ' Online Free'}`, `${s.name} (${L}): Listen Live`, `${s.name} (${L})`];
-  const title = titles.find((t) => t.length <= 60) ?? titles[titles.length - 1];
-  const what = info.podcast ? 'its episodes, back to back, live like in the game' : info.talk ? 'the full talk station, with its shows and ads, live like in the game' : 'the full station recording, live like in the game';
-  const description = cut(`Listen to ${s.name} from ${L} online, free: ${what}.${songs.length ? ` Tracklist: ${songs.slice(0, 4).map((x) => split(x).join(' – ').replace(/^ – /, '')).join(', ')}…` : ''}`, 160);
+  const hosts = hostsOf(g.id, s.id);
+  const copy = STATION_COPY[`${g.id}/${s.id}`];
+  const talkWord = /radio/i.test(s.name) ? 'Talk Station' : 'Talk Radio';
+  const title = copy
+    ? titled([copy.title])
+    : titled(
+        info.podcast
+          ? [`${s.name} (${L} Podcast): Listen Online`, `${s.name} (${L} Podcast)`]
+          : info.talk
+            ? [`${s.name} (${L}): ${talkWord}, Listen Live`, `${s.name} (${L}) ${talkWord}`, `${s.name} (${L})`]
+            : [`${s.name} (${L}): Listen Live + Tracklist`, `${s.name} (${L}): Listen Live`, `${s.name} (${L}) Live`, `${s.name} (${L})`],
+      );
+  const description = copy ? copy.description : stationDescription(g, s, info, hosts);
   const source =
     info.source === 'wiki'
       ? 'Official tracklist, as listed on GTA Wiki. Songs cut from the game are not included.'
       : info.source === 'confirmed'
         ? 'The songs confirmed for this station so far; the full list may be longer.'
         : 'Songs heard on the station recording.';
-  const hosts = hostsOf(g.id, s.id);
   const siblings = g.stations.filter((x) => x.id !== s.id);
   const guide =
     `<p>${esc(s.name)} is ${info.podcast ? 'a podcast' : info.talk ? 'a talk radio station' : 'a radio station'} in ${esc(g.title)} (${g.year}).${hosts ? ` ${info.podcast ? 'Cast' : info.talk ? 'Shows' : 'Hosted by'}: ${esc(hosts)}.` : ''}${NOTES[`${g.id}/${s.id}`] ? ` ${esc(NOTES[`${g.id}/${s.id}`])}` : ''}</p>` +
