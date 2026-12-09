@@ -366,6 +366,10 @@ Other scripts under `scripts/` rebuild committed images and data (logos, loading
 are not needed to run the player. `scripts/encode-link.mjs <url>` prints a link as base64 for sharing;
 it writes nothing to disk.
 
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for what's planned and what's been requested.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
