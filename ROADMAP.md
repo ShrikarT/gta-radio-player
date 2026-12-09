@@ -27,7 +27,8 @@ These apply in both modes.
 - Station logos instead of game art.
 - More games, for example Mafia and GTA Advance.
 - Fix tracklist credits that are wrong (for example "Party Popper" by BackRoad Gee).
-- Fix some stations looping after a few songs.
+- Fix some stations looping after a few songs (see Game-style radio).
+- **Game-style radio**: stations built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way.
 - GTA IV: weather updates between songs, and the hip hop station's DJ-edit mixtape feel.
 - Fix the LSUR (GTA V) "Tales of Us" mix stopping early.
 
