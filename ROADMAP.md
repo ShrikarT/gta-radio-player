@@ -6,7 +6,7 @@ What's next for GTA Radio.
 
 Two ways to listen.
 
-- **Radio mode** (default). Exactly how the site works now, like real radio. Tune in mid-song, no pause or skip, DJs and ads, no customization. This stays the default and doesn't change.
+- **Radio mode** (default). Like real radio. Tune in mid-song, no pause or skip, DJs and ads, no customization. This stays the default. Game-style radio is coming here as the normal way stations play: built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way. Not a toggle, and not part of Custom mode.
 - **Custom mode**. Opt-in, for everyone who asked for control. The home for customization:
   - Custom radio wheel. A wheel of favorite stations from any game, for quick access.
   - Favorite songs and favorite stations.
@@ -28,7 +28,7 @@ These apply in both modes.
 - More games, for example Mafia and GTA Advance.
 - Fix tracklist credits that are wrong (for example "Party Popper" by BackRoad Gee).
 - Fix some stations looping after a few songs (see Game-style radio).
-- **Game-style radio**: stations built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way.
+- **Game-style radio**: coming to normal Radio mode itself, as the default way stations play. Stations are built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way. Not a toggle, and not part of Custom mode.
 - GTA IV: weather updates between songs, and the hip hop station's DJ-edit mixtape feel.
 - Fix the LSUR (GTA V) "Tales of Us" mix stopping early.
 
