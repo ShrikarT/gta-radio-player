@@ -16,6 +16,7 @@ Two ways to listen.
   - GTA 6 on-demand playlists.
   - Vice City stations on the GTA 6 wheel.
   - Pause.
+  - Bigger station icons, or a grid view, so stations are easy to switch while driving.
 
 ## Planned
 
@@ -25,6 +26,10 @@ These apply in both modes.
 - Add the missing "Pjanoo" to Vladivostok FM.
 - Station logos instead of game art.
 - More games, for example Mafia and GTA Advance.
+- Fix tracklist credits that are wrong (for example "Party Popper" by BackRoad Gee).
+- Fix some stations looping after a few songs.
+- GTA IV: weather updates between songs, and the hip hop station's DJ-edit mixtape feel.
+- Fix the LSUR (GTA V) "Tales of Us" mix stopping early.
 
 ## Requested (not planned yet)
 
@@ -38,5 +43,10 @@ Requested by users on Reddit/X. These apply in both modes.
 - Docker image for self-hosting
 - Keep playing when the phone sleeps
 - Cut content
+- Browser extension (Chromium)
+- Chat per station and a live listener count
+- Offline listening
+- Keep adding GTA 6 stations and podcasts as they release
+- Radio ads for GTA IV, V and other games
 
 Got an idea? Open an issue.
