@@ -15,9 +15,15 @@ player keeps working.
 
 ## Features
 
-- Stations from GTA (GTA 1), GTA London 1969 & 1961, GTA 2, GTA III, Vice City, Liberty City Stories,
-  Vice City Stories, San Andreas, GTA IV (with EFLC stations), Chinatown Wars, GTA V (with GTA Online
-  stations) and GTA VI.
+- Stations from GTA (GTA 1), GTA London 1969 & 1961, GTA 2, GTA III, Vice City, San Andreas,
+  GTA Advance, Liberty City Stories, Vice City Stories, GTA IV (with EFLC stations), Chinatown Wars,
+  GTA V, GTA Online and GTA VI (including Thrillbilly Mud Club Radio).
+- The GTA Online music stations are listed twice: under GTA V (`audio/gta-v/`) and on their own dial
+  (`audio/gta-online/`). Media Player is only under GTA Online. A copy you already have for GTA V
+  needs a second file in `gta-online/` if you want that dial too.
+- Live is the shared clock. Custom is optional: it seeks the same file you provide, with favorites,
+  skip, shuffle, pause and a seek bar. It does not download hosted audio, and it is not game-style
+  radio (that mix is still only a plan).
 - Shared "live" clock: a station starts at the same point for everyone, skipping songs that were cut
   from the game.
 - "Now playing" song names from timestamped tracklists.
@@ -79,7 +85,10 @@ plus that path without its leading `audio/`, so with the default settings that s
 The files are AAC in `.m4a`. To use another format, change the `file` paths in `stations.json` (for
 example to `.mp3`); no code change is needed. Any format the browser's `<audio>` element plays works.
 Each file should be the full station recording and match the station's `duration` (seconds) in
-`stations.json`, because the live clock is computed from that number.
+`stations.json`, because the live clock is computed from that number. Vladivostok FM expects the
+8659 second recording that includes Pjanoo. An older 9880 second file makes that station's clock wrong.
+Custom uses the same files and seeks to a cue inside them. Talk stations and GTA Online's Media
+Player stay on Live only. GTA Advance has Live only: eight looping tracks, no cue list.
 
 `npm run audio-tree` prints the expected tree from `stations.json`. All files are optional: a missing
 one only affects its own station. `public/audio/` and audio files are in `.gitignore`, so they are
@@ -120,6 +129,15 @@ public/audio/
 │   ├── lips-106.m4a
 │   ├── msx-fm.m4a
 │   └── rise-fm.m4a
+├── gta-advance/
+│   ├── computer-lust.m4a
+│   ├── flymutha.m4a
+│   ├── how-its-done.m4a
+│   ├── jacking-in-hilltown.m4a
+│   ├── led.m4a
+│   ├── southpark.m4a
+│   ├── this-life.m4a
+│   └── yellow-butter.m4a
 ├── gta-ctw/
 │   ├── alchemist.m4a
 │   ├── anvil.m4a
@@ -179,6 +197,16 @@ public/audio/
 │   ├── radio-penelope.m4a
 │   ├── sound-of-soho.m4a
 │   └── westminster-wireless.m4a
+├── gta-online/
+│   ├── blonded-los-santos.m4a
+│   ├── ifruit-radio.m4a
+│   ├── kult-fm.m4a
+│   ├── los-santos-underground-radio.m4a
+│   ├── media-player.m4a
+│   ├── motomami.m4a
+│   ├── music-locker.m4a
+│   ├── still-slipping.m4a
+│   └── the-lab.m4a
 ├── gta-sa/
 │   ├── bounce-fm.m4a
 │   ├── csr-103-9.m4a
@@ -261,6 +289,7 @@ public/audio/
     ├── the-sniper-of-la-perle.m4a
     ├── the-vault-radio.m4a
     ├── the-wipe.m4a
+    ├── thrillbilly-mud-club-radio.m4a
     ├── v-rock.m4a
     ├── vcrr.m4a
     ├── vice-city-fm.m4a
@@ -268,7 +297,7 @@ public/audio/
     ├── wktt.m4a
     └── worldwide-fm.m4a
 
-12 folders, 165 files
+14 folders, 183 files
 ```
 
 </details>
@@ -324,6 +353,7 @@ After a network drop, a stall or a system pause, the player tunes the station ag
 src/
   main.ts               app: game and station switching, HUD, lock screen, notices, legal notice
   player.ts             <audio> playback of the station files, missing-file detection
+  custom/               Custom mode: seeks your own station file (loaded when you open Custom)
   audio-files.ts        station file URLs from stations.json and VITE_AUDIO_BASE_URL
   audio-math.ts         URL building, clock catch-up, station stepping
   skip.ts               shared live clock, skip ranges

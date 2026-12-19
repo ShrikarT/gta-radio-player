@@ -1843,5 +1843,373 @@
    "w": 1920,
    "h": 1080
   }
+ ],
+ "advance": [
+  {
+   "src": "/loadscreens/advance/01.webp",
+   "glow": "/loadscreens/advance/01-glow.webp",
+   "soft": "/loadscreens/advance/01-soft.webp",
+   "haze": "/loadscreens/advance/01-haze.webp",
+   "w": 1520,
+   "h": 920,
+   "edge": {
+    "l": "#000000",
+    "r": "#000000",
+    "t": "#000000",
+    "b": "#000000"
+   }
+  },
+  {
+   "src": "/loadscreens/advance/02.webp",
+   "glow": "/loadscreens/advance/02-glow.webp",
+   "soft": "/loadscreens/advance/02-soft.webp",
+   "haze": "/loadscreens/advance/02-haze.webp",
+   "w": 1280,
+   "h": 1540,
+   "edge": {
+    "l": "#040507",
+    "r": "#000000",
+    "t": "#030506",
+    "b": "#030304"
+   }
+  },
+  {
+   "src": "/loadscreens/advance/03.webp",
+   "glow": "/loadscreens/advance/03-glow.webp",
+   "soft": "/loadscreens/advance/03-soft.webp",
+   "haze": "/loadscreens/advance/03-haze.webp",
+   "w": 1920,
+   "h": 1236
+  },
+  {
+   "src": "/loadscreens/advance/04.webp",
+   "glow": "/loadscreens/advance/04-glow.webp",
+   "soft": "/loadscreens/advance/04-soft.webp",
+   "haze": "/loadscreens/advance/04-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/05.webp",
+   "glow": "/loadscreens/advance/05-glow.webp",
+   "soft": "/loadscreens/advance/05-soft.webp",
+   "haze": "/loadscreens/advance/05-haze.webp",
+   "w": 1280,
+   "h": 1852,
+   "edge": {
+    "t": "#973030"
+   }
+  },
+  {
+   "src": "/loadscreens/advance/06.webp",
+   "glow": "/loadscreens/advance/06-glow.webp",
+   "soft": "/loadscreens/advance/06-soft.webp",
+   "haze": "/loadscreens/advance/06-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/07.webp",
+   "glow": "/loadscreens/advance/07-glow.webp",
+   "soft": "/loadscreens/advance/07-soft.webp",
+   "haze": "/loadscreens/advance/07-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/08.webp",
+   "glow": "/loadscreens/advance/08-glow.webp",
+   "soft": "/loadscreens/advance/08-soft.webp",
+   "haze": "/loadscreens/advance/08-haze.webp",
+   "w": 1280,
+   "h": 1152
+  },
+  {
+   "src": "/loadscreens/advance/09.webp",
+   "glow": "/loadscreens/advance/09-glow.webp",
+   "soft": "/loadscreens/advance/09-soft.webp",
+   "haze": "/loadscreens/advance/09-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/10.webp",
+   "glow": "/loadscreens/advance/10-glow.webp",
+   "soft": "/loadscreens/advance/10-soft.webp",
+   "haze": "/loadscreens/advance/10-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/11.webp",
+   "glow": "/loadscreens/advance/11-glow.webp",
+   "soft": "/loadscreens/advance/11-soft.webp",
+   "haze": "/loadscreens/advance/11-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/12.webp",
+   "glow": "/loadscreens/advance/12-glow.webp",
+   "soft": "/loadscreens/advance/12-soft.webp",
+   "haze": "/loadscreens/advance/12-haze.webp",
+   "w": 1280,
+   "h": 682
+  },
+  {
+   "src": "/loadscreens/advance/13.webp",
+   "glow": "/loadscreens/advance/13-glow.webp",
+   "soft": "/loadscreens/advance/13-soft.webp",
+   "haze": "/loadscreens/advance/13-haze.webp",
+   "w": 1280,
+   "h": 960
+  },
+  {
+   "src": "/loadscreens/advance/14.webp",
+   "glow": "/loadscreens/advance/14-glow.webp",
+   "soft": "/loadscreens/advance/14-soft.webp",
+   "haze": "/loadscreens/advance/14-haze.webp",
+   "w": 1280,
+   "h": 598
+  },
+  {
+   "src": "/loadscreens/advance/15.webp",
+   "glow": "/loadscreens/advance/15-glow.webp",
+   "soft": "/loadscreens/advance/15-soft.webp",
+   "haze": "/loadscreens/advance/15-haze.webp",
+   "w": 1280,
+   "h": 854,
+   "edge": {
+    "t": "#000000"
+   }
+  },
+  {
+   "src": "/loadscreens/advance/16.webp",
+   "glow": "/loadscreens/advance/16-glow.webp",
+   "soft": "/loadscreens/advance/16-soft.webp",
+   "haze": "/loadscreens/advance/16-haze.webp",
+   "w": 1920,
+   "h": 1396,
+   "edge": {
+    "r": "#362d24"
+   }
+  },
+  {
+   "src": "/loadscreens/advance/17.webp",
+   "glow": "/loadscreens/advance/17-glow.webp",
+   "soft": "/loadscreens/advance/17-soft.webp",
+   "haze": "/loadscreens/advance/17-haze.webp",
+   "w": 1280,
+   "h": 1262
+  },
+  {
+   "src": "/loadscreens/advance/18.webp",
+   "glow": "/loadscreens/advance/18-glow.webp",
+   "soft": "/loadscreens/advance/18-soft.webp",
+   "haze": "/loadscreens/advance/18-haze.webp",
+   "w": 1280,
+   "h": 1580,
+   "edge": {
+    "t": "#858585",
+    "b": "#858585"
+   }
+  }
+ ],
+ "online": [
+  {
+   "src": "/loadscreens/online/01.webp",
+   "glow": "/loadscreens/online/01-glow.webp",
+   "soft": "/loadscreens/online/01-soft.webp",
+   "haze": "/loadscreens/online/01-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/02.webp",
+   "glow": "/loadscreens/online/02-glow.webp",
+   "soft": "/loadscreens/online/02-soft.webp",
+   "haze": "/loadscreens/online/02-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/03.webp",
+   "glow": "/loadscreens/online/03-glow.webp",
+   "soft": "/loadscreens/online/03-soft.webp",
+   "haze": "/loadscreens/online/03-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/04.webp",
+   "glow": "/loadscreens/online/04-glow.webp",
+   "soft": "/loadscreens/online/04-soft.webp",
+   "haze": "/loadscreens/online/04-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/05.webp",
+   "glow": "/loadscreens/online/05-glow.webp",
+   "soft": "/loadscreens/online/05-soft.webp",
+   "haze": "/loadscreens/online/05-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/06.webp",
+   "glow": "/loadscreens/online/06-glow.webp",
+   "soft": "/loadscreens/online/06-soft.webp",
+   "haze": "/loadscreens/online/06-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/07.webp",
+   "glow": "/loadscreens/online/07-glow.webp",
+   "soft": "/loadscreens/online/07-soft.webp",
+   "haze": "/loadscreens/online/07-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/08.webp",
+   "glow": "/loadscreens/online/08-glow.webp",
+   "soft": "/loadscreens/online/08-soft.webp",
+   "haze": "/loadscreens/online/08-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/09.webp",
+   "glow": "/loadscreens/online/09-glow.webp",
+   "soft": "/loadscreens/online/09-soft.webp",
+   "haze": "/loadscreens/online/09-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/10.webp",
+   "glow": "/loadscreens/online/10-glow.webp",
+   "soft": "/loadscreens/online/10-soft.webp",
+   "haze": "/loadscreens/online/10-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/11.webp",
+   "glow": "/loadscreens/online/11-glow.webp",
+   "soft": "/loadscreens/online/11-soft.webp",
+   "haze": "/loadscreens/online/11-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/12.webp",
+   "glow": "/loadscreens/online/12-glow.webp",
+   "soft": "/loadscreens/online/12-soft.webp",
+   "haze": "/loadscreens/online/12-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/13.webp",
+   "glow": "/loadscreens/online/13-glow.webp",
+   "soft": "/loadscreens/online/13-soft.webp",
+   "haze": "/loadscreens/online/13-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/14.webp",
+   "glow": "/loadscreens/online/14-glow.webp",
+   "soft": "/loadscreens/online/14-soft.webp",
+   "haze": "/loadscreens/online/14-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/15.webp",
+   "glow": "/loadscreens/online/15-glow.webp",
+   "soft": "/loadscreens/online/15-soft.webp",
+   "haze": "/loadscreens/online/15-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/16.webp",
+   "glow": "/loadscreens/online/16-glow.webp",
+   "soft": "/loadscreens/online/16-soft.webp",
+   "haze": "/loadscreens/online/16-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/17.webp",
+   "glow": "/loadscreens/online/17-glow.webp",
+   "soft": "/loadscreens/online/17-soft.webp",
+   "haze": "/loadscreens/online/17-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/18.webp",
+   "glow": "/loadscreens/online/18-glow.webp",
+   "soft": "/loadscreens/online/18-soft.webp",
+   "haze": "/loadscreens/online/18-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/19.webp",
+   "glow": "/loadscreens/online/19-glow.webp",
+   "soft": "/loadscreens/online/19-soft.webp",
+   "haze": "/loadscreens/online/19-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/20.webp",
+   "glow": "/loadscreens/online/20-glow.webp",
+   "soft": "/loadscreens/online/20-soft.webp",
+   "haze": "/loadscreens/online/20-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/21.webp",
+   "glow": "/loadscreens/online/21-glow.webp",
+   "soft": "/loadscreens/online/21-soft.webp",
+   "haze": "/loadscreens/online/21-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/22.webp",
+   "glow": "/loadscreens/online/22-glow.webp",
+   "soft": "/loadscreens/online/22-soft.webp",
+   "haze": "/loadscreens/online/22-haze.webp",
+   "w": 1920,
+   "h": 1080,
+   "edge": {
+    "l": "#564d3a"
+   }
+  },
+  {
+   "src": "/loadscreens/online/23.webp",
+   "glow": "/loadscreens/online/23-glow.webp",
+   "soft": "/loadscreens/online/23-soft.webp",
+   "haze": "/loadscreens/online/23-haze.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "src": "/loadscreens/online/24.webp",
+   "glow": "/loadscreens/online/24-glow.webp",
+   "soft": "/loadscreens/online/24-soft.webp",
+   "haze": "/loadscreens/online/24-haze.webp",
+   "w": 1920,
+   "h": 1080
+  }
  ]
 }

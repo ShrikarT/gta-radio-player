@@ -19,11 +19,13 @@ export const GAME_SEO: Record<GameId, { slug: string; label: string; also?: stri
   gta3: { slug: 'gta-3', label: 'GTA 3', also: 'GTA III' },
   vc: { slug: 'gta-vice-city', label: 'GTA Vice City' },
   sa: { slug: 'gta-san-andreas', label: 'GTA San Andreas' },
+  advance: { slug: 'gta-advance', label: 'GTA Advance' },
   lcs: { slug: 'gta-liberty-city-stories', label: 'GTA Liberty City Stories' },
   vcs: { slug: 'gta-vice-city-stories', label: 'GTA Vice City Stories' },
   iv: { slug: 'gta-4', label: 'GTA 4', also: 'GTA IV and EFLC' },
   ctw: { slug: 'gta-chinatown-wars', label: 'GTA Chinatown Wars' },
-  v: { slug: 'gta-5', label: 'GTA 5', also: 'GTA V and GTA Online' },
+  v: { slug: 'gta-5', label: 'GTA 5', also: 'GTA V' },
+  online: { slug: 'gta-online', label: 'GTA Online' },
   vi: { slug: 'gta-6', label: 'GTA 6', also: 'GTA VI' },
 };
 

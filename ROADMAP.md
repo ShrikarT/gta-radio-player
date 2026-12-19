@@ -7,30 +7,24 @@ What's next for GTA Radio.
 Two ways to listen.
 
 - **Radio mode** (default). Like real radio. Tune in mid-song, no pause or skip, DJs and ads, no customization. This stays the default. Game-style radio is coming here as the normal way stations play: built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way. Not a toggle, and not part of Custom mode.
-- **Custom mode**. Opt-in, for everyone who asked for control. The home for customization:
-  - Custom radio wheel. A wheel of favorite stations from any game, for quick access.
-  - Favorite songs and favorite stations.
-  - Pick or skip a song.
-  - Shuffle across stations and games.
-  - A seek bar. Tricky, because each station is one audio file.
-  - GTA 6 on-demand playlists.
-  - Vice City stations on the GTA 6 wheel.
-  - Pause.
-  - Bigger station icons, or a grid view, so stations are easy to switch while driving.
+- **Custom mode**. Opt-in, and available in this player. It seeks the station file you provide (the same long recording Live uses). It does not fetch hosted audio.
+  - Favorites, skip, shuffle, pause and a seek bar.
+  - A station picker across games, and a mixtape of songs you heart.
+  - GTA Online music stations. Media Player stays Live only.
+  - GTA Advance has no Custom cues: it stays Live only.
+  - Game-style radio (a fresh mix of songs, DJ talk, ads and news) is not part of Custom. It is still planned for Radio mode, and it is not in this repository.
 
 ## Planned
 
 These apply in both modes.
 
-- Split GTA IV from Episodes from Liberty City, and give the original and 2018 Vladivostok FM versions their own stations.
-- Add the missing "Pjanoo" to Vladivostok FM.
-- Station logos instead of game art.
-- More games, for example Mafia and GTA Advance.
+- Split GTA IV from Episodes from Liberty City, and give the original and 2018 Vladivostok FM versions their own stations. The file this player expects today is the 8659 second recording, which includes Pjanoo.
+- Station logos instead of game art, where a station still uses the game badge.
+- More games, for example Mafia.
 - Fix tracklist credits that are wrong (for example "Party Popper" by BackRoad Gee).
 - Fix some stations looping after a few songs (see Game-style radio).
-- **Game-style radio**: coming to normal Radio mode itself, as the default way stations play. Stations are built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way. Not a toggle, and not part of Custom mode.
+- **Game-style radio**: still planned for normal Radio mode, as the default way stations play. Stations would be built live the way they are in the games, with songs, DJ chatter, ads and news mixed in a different order every time, so it never loops the same way. Not a toggle, and not part of Custom mode. This repository does not include that playback.
 - GTA IV: weather updates between songs, and the hip hop station's DJ-edit mixtape feel.
-- Fix the LSUR (GTA V) "Tales of Us" mix stopping early.
 
 ## Requested (not planned yet)
 

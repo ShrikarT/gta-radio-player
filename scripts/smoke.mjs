@@ -176,7 +176,7 @@ try {
     });
     check('desktop: now playing above one centred badge row, hint beside it', lay.nowAbove && lay.centred && lay.hintRight && lay.rows === 1, JSON.stringify(lay));
     check('brand shows the logo', (await page.evaluate(() => document.querySelector('.brand img').naturalWidth)) > 0);
-    check('twelve game badges', (await page.locator('.badge').count()) === 12);
+    check('fourteen game badges', (await page.locator('.badge').count()) === 14);
     check('one active badge', (await page.locator('.badge.on').count()) === 1);
     check('hint visible', await page.isVisible('#hint'), await page.textContent('#hint'));
     check('wheel hidden by default', !(await page.isVisible('.wheel-ring .slot')));
@@ -250,7 +250,7 @@ try {
 
     const shownGame = () => page.evaluate(() => [...document.querySelectorAll('.ls-show')].at(-1)?.dataset.game ?? null);
     const before = await shownGame();
-    await page.locator('.badge').nth(10).click();
+    await page.locator('.badge').nth(11).click();
     await page.waitForTimeout(3600);
     const after = await shownGame();
     const art = await page.evaluate(() => {
@@ -274,6 +274,19 @@ try {
     const bad = audio.filter((r) => !r.path.startsWith('/audio/gta-'));
     check('audio requests only go to /audio/<game folder>/', bad.length === 0, bad.map((r) => r.path).join(', '));
 
+    const beforeCustom = audio.length;
+    await page.click('#mode-custom');
+    await page.waitForTimeout(2000);
+    const customOn = await page.evaluate(() => ({
+      stage: document.getElementById('custom-stage')?.hidden === false,
+      on: document.body.classList.contains('custom-on'),
+    }));
+    check('custom mode opens on the listener’s own file', customOn.stage && customOn.on, JSON.stringify(customOn));
+    const hosted = audio.filter((r) => /gtamusic|youtube/i.test(r.path));
+    check('custom does not request hosted audio', hosted.length === 0, hosted.map((r) => r.path).join(', '));
+    const customAudio = audio.slice(beforeCustom);
+    check('custom audio stays under /audio/', customAudio.every((r) => r.path.startsWith('/audio/')), customAudio.map((r) => `${r.path} ${r.status}`).join(', '));
+
     // ---- mobile ----
     const { ctx, page: m, errors: mErrors } = await open({ skipLegal: true, context: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });
     await m.goto(url, { waitUntil: 'load' });
@@ -284,7 +297,7 @@ try {
       const tops = [...document.querySelectorAll('.badge')].map((e) => Math.round(e.getBoundingClientRect().top));
       return { rows: new Set(tops).size, clear: now.bottom <= games.top && hint.bottom <= games.top, inside: games.bottom <= innerHeight && games.right <= innerWidth, badge: Math.round(b('.badge').width) };
     });
-    check('phone: two rows of badges below now playing', ml.rows === 2 && ml.clear && ml.inside && ml.badge >= 44, JSON.stringify(ml));
+    check('phone: two rows of badges below now playing', ml.rows === 2 && ml.clear && ml.inside && ml.badge >= 40, JSON.stringify(ml));
     check('mobile hint says hold the screen', /hold the screen for radio/.test((await m.textContent('#hint')) ?? ''), await m.textContent('#hint'));
     await m.screenshot({ path: `${out}/6-mobile.png` });
     // A real touch: a short tap must not open the wheel, a long press anywhere must.

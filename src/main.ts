@@ -9,6 +9,7 @@ import { loadTracklists, trackAt, tracksFor } from './tracks';
 import { Wheel } from './wheel';
 import { liveTime, skipTarget } from './skip';
 import { SITE_NAME, pathFor, routeFromPath, type Route } from './seo/routes';
+import type { CustomController } from './custom/mode';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -49,6 +50,8 @@ let volumeLevel = 100;
 const syncStaticVolume = (): void => setStaticVolume(muted ? 0 : volumeLevel);
 /** Paused from the lock screen or notification. */
 let paused = false;
+/** Custom mode, loaded the first time Live | Custom is used. */
+let custom: CustomController | null = null;
 
 // Storage can be switched off or throw (some in-app browsers, blocked site data); the radio
 // must still work, it just won't remember the last station.
@@ -285,15 +288,20 @@ function updateMediaSession(): void {
     navigator.mediaSession.metadata = null;
     return;
   }
+  const customArt = custom?.isActive() ? custom.stationArtwork() : null;
+  const art = customArt ?? (station.logo === false ? `/games/${game.id}.png` : `/logos/${game.id}/${station.id}.png`);
+  const customTitle = custom?.isActive() ? custom.mediaTitle() : null;
   // Songs are "Artist - Title" (some lists use an em dash).
   const m = /^(.+?) [-—] (.+)$/.exec(song);
-  const art = station.logo === false ? `/games/${game.id}.png` : `/logos/${game.id}/${station.id}.png`;
+  const title = customTitle?.title || (m ? m[2] : song || station.name);
+  const artist = customTitle?.artist || (m ? m[1] : station.name);
+  const type = customTitle?.artworkType || (art.endsWith('.webp') ? 'image/webp' : 'image/png');
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: m ? m[2] : song || station.name,
-    artist: m ? m[1] : station.name,
-    album: `${station.name} · ${game.title}`,
+    title,
+    artist,
+    album: customTitle?.album || `${station.name} · ${game.title}`,
     // Some phones fetch artwork outside the page, so the URL must be absolute.
-    artwork: [{ src: new URL(art, location.href).href, sizes: '512x512', type: 'image/png' }],
+    artwork: [{ src: new URL(art, location.href).href, sizes: '512x512', type }],
   });
 }
 
@@ -318,26 +326,44 @@ if ('mediaSession' in navigator) {
   };
   set('play', () => {
     if (!started) return begin();
+    if (custom?.isActive()) {
+      custom.resume();
+      return;
+    }
     paused = false;
     // Live radio: playing again picks up at the live moment, not where it was paused.
     if (station) playLive(station);
     renderNow();
   });
   set('pause', () => {
+    if (custom?.isActive()) {
+      custom.pause();
+      return;
+    }
     paused = true;
     pause();
     renderNow();
   });
-  set('previoustrack', () => stepStationBy(-1));
-  set('nexttrack', () => stepStationBy(1));
-  // Live radio has nothing to seek.
-  for (const a of ['seekbackward', 'seekforward', 'seekto'] as MediaSessionAction[]) set(a, null);
+  set('previoustrack', () => {
+    if (custom?.isActive()) custom.prev();
+    else stepStationBy(-1);
+  });
+  set('nexttrack', () => {
+    if (custom?.isActive()) custom.next();
+    else stepStationBy(1);
+  });
+  // Live radio has nothing to seek. Custom seeks inside the current clip.
+  set('seekto', (details) => {
+    if (custom?.isActive() && typeof details.seekTime === 'number') custom.seekFileTime(details.seekTime);
+  });
+  for (const a of ['seekbackward', 'seekforward'] as MediaSessionAction[]) set(a, null);
 }
 
 /** A station's key in tracklists.json and songs.json. */
 const keyOf = (g: Game, s: Station): string => `${g.id}/${s.id}`;
 
 window.setInterval(() => {
+  if (custom?.isActive()) return;
   if (!station) return;
   const t = currentTime();
   if (t === null) return;
@@ -345,8 +371,15 @@ window.setInterval(() => {
 }, 1000);
 
 // Some recordings also play songs that were cut from the game; jump over those stretches.
+// Custom keeps its own clock and must not be jumped by a Live skip range.
 let skipping = 0;
 window.setInterval(() => {
+  if (custom?.isActive()) {
+    if (paused) return;
+    const t = currentTime();
+    if (t !== null) custom.onClock(t);
+    return;
+  }
   const s = station;
   if (!s?.skip || Date.now() - skipping < 1500) return;
   const t = currentTime();
@@ -381,8 +414,11 @@ function tuneTo(next: Station | null, withStatic = true): void {
   // No static in the background: nobody sees the switch, and on iOS starting Web Audio while the
   // screen is locked can take the audio session away from the station that is about to play.
   if (withStatic && !document.hidden) startStatic();
-  if (next) playLive(next);
-  else {
+  if (next) {
+    const took = custom?.handleTune(next.id) ?? false;
+    if (!took) playLive(next);
+  } else {
+    custom?.leave();
     stop();
     window.setTimeout(() => stopStatic(), 260);
   }
@@ -464,13 +500,18 @@ initPlayer(
       stopStatic();
       hideNotice();
     },
+    onEnded: () => {
+      if (custom?.isActive()) custom.onTrackEnded();
+    },
     onMissing: () => {
       if (station) showMissing(station);
     },
     onBlocked: showBlocked,
     // Fell behind (paused by the system, network drop, stall): back to the live moment.
+    // Custom seeks the same clip again instead of jumping to the shared clock.
     onStale: () => {
-      if (station && !paused) playLive(station);
+      if (custom?.isActive()) custom.recover();
+      else if (station && !paused) playLive(station);
     },
   },
   AUDIO_BASE,
@@ -629,6 +670,42 @@ window.addEventListener('keydown', (e) => {
     selectGame(games[(i + (e.key === ']' ? 1 : -1) + games.length) % games.length]);
     return;
   }
+  const target = e.target as HTMLElement | null;
+  const typing = !!target?.closest?.('input, textarea, select, [contenteditable="true"]');
+  if (custom?.isActive() && started && !typing) {
+    const key = e.key;
+    const onProgress = !!target?.closest?.('#custom-progress');
+    const onVolume = !!target?.closest?.('#volume, #custom-vol-slider');
+    const onButton = !!target?.closest?.('button, a[href], [role="button"], [role="tab"], [role="option"], [role="listbox"]');
+    if (key === ' ' || e.code === 'Space') {
+      if (onButton) return;
+      e.preventDefault();
+      if (paused) custom.resume();
+      else custom.pause();
+      return;
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      if (onProgress || onVolume) return;
+      e.preventDefault();
+      if (e.shiftKey) custom.seekBy(key === 'ArrowRight' ? 5 : -5);
+      else if (key === 'ArrowRight') custom.next();
+      else custom.prev();
+      return;
+    }
+    if ((key === 'ArrowUp' || key === 'ArrowDown') && !onVolume && volumeEnabled) {
+      e.preventDefault();
+      setAppVolume(volumeLevel + (key === 'ArrowUp' ? 5 : -5), true);
+      return;
+    }
+    if (key === 'p' || key === 'P') { custom.prev(); return; }
+    if (key === 'n' || key === 'N') { custom.next(); return; }
+    if (key === 'l' || key === 'L') {
+      document.getElementById('custom-heart')?.click();
+      return;
+    }
+    if (key === 's' || key === 'S') { document.getElementById('custom-shuffle')?.click(); return; }
+    if (key === 'r' || key === 'R') { document.getElementById('custom-repeat')?.click(); return; }
+  }
   if (!started && e.key !== 'Tab' && e.key !== 'Shift') begin();
 });
 
@@ -749,6 +826,13 @@ prepareWheelSoon();
 // name as well; elsewhere a read-back that disagrees while playing hides the slider too.
 
 const VOLUME_STORE = 'gta-radio:volume';
+/** True once a volume slider is on screen. Custom hides its own slider when this is false. */
+let volumeEnabled = false;
+/** Sets the page volume. The slider replaces this when the browser actually applies volume. */
+let setAppVolume = (v: number, persist: boolean): void => {
+  volumeLevel = Math.max(0, Math.min(100, Math.round(v)));
+  if (persist) writeStore(VOLUME_STORE, String(volumeLevel));
+};
 const volumeWorks =
   !ios &&
   (() => {
@@ -762,6 +846,7 @@ const volumeWorks =
   })();
 
 if (volumeWorks) {
+  volumeEnabled = true;
   const slider = $('volume');
   const track = slider.querySelector<HTMLElement>('.volume-track')!;
   const stored = Number(readStore(VOLUME_STORE) ?? 100);
@@ -778,10 +863,12 @@ if (volumeWorks) {
     syncStaticVolume();
     if (persist) writeStore(VOLUME_STORE, String(level));
   };
+  setAppVolume = apply;
   apply(level, false);
   slider.hidden = false;
   // The browser said yes but ignores it once playing: no slider that does nothing.
   whenVolumeIgnored(() => {
+    volumeEnabled = false;
     slider.hidden = true;
     volumeLevel = 100;
     syncStaticVolume();
@@ -840,7 +927,147 @@ $('wheel').addEventListener('click', (e) => {
 document.addEventListener('pointerdown', (e) => {
   const t = e.target as HTMLElement;
   // The tap that closes the disclaimer (or opens it again) does not also tune in.
-  if (!started && !legalIsOpen() && !guideIsOpen() && !t.closest('#hint, #games, #wheel, #volume, #legal-link, #guide-link, #guide')) begin();
+  if (!started && !legalIsOpen() && !guideIsOpen() && !t.closest('#hint, #games, #wheel, #volume, #legal-link, #guide-link, #guide, #mode-switch, #custom-stage')) begin();
 });
 
 renderNow();
+
+/** Select a station for Custom without starting the Live recording. */
+function armStation(id: string): void {
+  const next = game.stations.find((s) => s.id === id) ?? null;
+  if (next) {
+    station = next;
+    saved.stations[game.id] = next.id;
+    saved.game = game.id;
+    if (!custom?.isShared()) save();
+  }
+  if (!started) {
+    started = true;
+    void loadTracklists();
+    unlockStatic();
+  }
+  syncUrl();
+  renderNow();
+}
+
+/** Switch game and station for Custom without starting Live audio. */
+function switchStation(targetGameId: string, targetStationId: string): void {
+  const g = games.find((x) => x.id === targetGameId);
+  if (!g) return;
+  const next = g.stations.find((s) => s.id === targetStationId) ?? null;
+  if (!next) return;
+  game = g;
+  station = next;
+  saved.game = g.id;
+  saved.stations[g.id] = next.id;
+  if (!custom?.isShared()) save();
+  if (!started) {
+    started = true;
+    void loadTracklists();
+    unlockStatic();
+  }
+  paintBadges();
+  showBackground(g.id);
+  syncUrl();
+  renderNow();
+}
+
+function buildCustomHost() {
+  return {
+    stationId: () => station?.id ?? saved.stations[game.id] ?? null,
+    gameId: () => game.id,
+    setSongLabel: setSong,
+    setPaused: (value: boolean) => {
+      paused = value;
+    },
+    render: renderNow,
+    hideNotice,
+    tuneFile: (url: string, seconds: number) => {
+      if (url) tune(url, seconds, true);
+    },
+    seekFile: (seconds: number) => seek(seconds),
+    pauseFile: pause,
+    fileTime: () => Promise.resolve(currentTime()),
+    setBackdrop: () => {},
+    clearBackdrop: () => {},
+    setBgMode: () => {},
+    syncTransport: updateMediaSession,
+    arm: armStation,
+    switchStation,
+    begin: () => begin(),
+    gameShort: () => game.short,
+    setLevel: (level: number, persist: boolean) => setAppVolume(level, persist),
+    level: () => volumeLevel,
+    isMuted: () => muted,
+    toggleMute: () => {
+      muted = !muted;
+      void setMuted(muted);
+      syncStaticVolume();
+      renderNow();
+    },
+    volumeEnabled: () => volumeEnabled,
+    ytFor: (gameId: string, stationId: string) => stationFileUrl(gameId, stationId),
+    rate: () => 1,
+    reportPosition: (offset: number, span: number) => {
+      if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState) return;
+      try {
+        navigator.mediaSession.setPositionState({
+          duration: Math.max(0.01, span),
+          playbackRate: 1,
+          position: Math.min(Math.max(0, offset), Math.max(0, span)),
+        });
+      } catch {
+        /* some browsers reject a position past a stale duration */
+      }
+    },
+  };
+}
+
+let customLoad: Promise<CustomController> | null = null;
+
+function ensureCustom(): Promise<CustomController> {
+  if (custom) return Promise.resolve(custom);
+  if (!customLoad) {
+    customLoad = import('./custom/mode').then((mod) => {
+      const ctrl = mod.mountCustom(buildCustomHost());
+      custom = ctrl;
+      ctrl.sync();
+      return ctrl;
+    });
+  }
+  return customLoad;
+}
+
+const modeLiveBtn = document.getElementById('mode-live');
+const modeCustomBtn = document.getElementById('mode-custom');
+let openingCustom = false;
+const warmCustom = (): void => {
+  if (!customLoad) void ensureCustom();
+};
+modeCustomBtn?.addEventListener('pointerenter', warmCustom, { once: true });
+modeCustomBtn?.addEventListener('focus', warmCustom, { once: true });
+modeCustomBtn?.addEventListener('click', () => {
+  if (custom || openingCustom) return;
+  openingCustom = true;
+  void ensureCustom().then(() => {
+    openingCustom = false;
+    modeCustomBtn?.click();
+  });
+});
+modeLiveBtn?.addEventListener('click', () => {
+  if (!custom) begin();
+});
+
+document.getElementById('mode-switch')?.addEventListener('custom-leave', () => {
+  if (!started) {
+    begin();
+    return;
+  }
+  if (station) playLive(station);
+  else {
+    stop();
+    stopStatic();
+  }
+  renderNow();
+  updateMediaSession();
+});

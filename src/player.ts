@@ -34,6 +34,8 @@ export interface PlayerEvents {
    * it stalled). Tune the current station again at its live moment.
    */
   onStale: () => void;
+  /** The file reached its end. Custom mode advances; Live loops instead. */
+  onEnded?: () => void;
 }
 
 interface Current {
@@ -41,6 +43,8 @@ interface Current {
   start: number;
   /** performance.now() when tune() was called, to catch up on the clock while the file loads. */
   at: number;
+  /** Custom seeks this exact second and does not loop the recording. */
+  exact: boolean;
 }
 
 /** The element of the current station (possibly still loading). */
@@ -229,8 +233,9 @@ function listen(a: HTMLAudioElement, ev: PlayerEvents): void {
     if (!mine()) return;
     metadata = true;
     if (!current) return;
-    // Start at the live second: the requested one plus however long the file took to arrive.
-    const target = catchUp(current.start, performance.now() - current.at, a.duration, true);
+    // Live starts at the requested second plus however long the file took to arrive.
+    // Custom stays on the exact second: the clip must not slide forward while the header loads.
+    const target = current.exact ? current.start : catchUp(current.start, performance.now() - current.at, a.duration, true);
     if (Math.abs(a.currentTime - target) > 1) a.currentTime = target;
   });
 
@@ -300,6 +305,10 @@ function listen(a: HTMLAudioElement, ev: PlayerEvents): void {
   a.addEventListener('ended', () => {
     // Backup loop if the browser fires `ended` despite audio.loop = true (e.g., #t= quirks).
     if (!mine() || !current || userPaused) return;
+    if (current.exact) {
+      ev.onEnded?.();
+      return;
+    }
     a.currentTime = 0;
     play();
   });
@@ -332,26 +341,39 @@ function listen(a: HTMLAudioElement, ev: PlayerEvents): void {
 }
 
 /**
- * Play the file at `url` from `startSeconds`, looping like a radio station. Synchronous up to
- * play(), so it counts as the user's tap.
+ * Play the file at `url` from `startSeconds`. Live loops and catches up to the shared clock.
+ * Custom (`exact`) seeks that second, does not loop, and stops the previous file immediately.
+ * Synchronous up to play(), so it counts as the user's tap.
  */
-export function tune(url: string, startSeconds: number): void {
-  if (!audio || !events) return;
+export function tune(url: string, startSeconds: number, exact = false): void {
+  if (!audio || !events || !url) return;
   clearTimers();
   userPaused = false;
   playedSinceTune = false;
   const wasPlaying = !!current && !missing;
   missing = false;
-  current = { url, start: startSeconds, at: performance.now() };
+  current = { url, start: startSeconds, at: performance.now(), exact };
   let a = audio;
-  const same = !forceReload && a.dataset.url === url && !a.error && a.readyState >= HTMLMediaElement.HAVE_METADATA;
+  const haveMetadata = a.readyState >= HTMLMediaElement.HAVE_METADATA;
+  const sameUrl = !forceReload && a.dataset.url === url && !a.error && !!a.getAttribute('src');
+  const same = sameUrl && haveMetadata;
   forceReload = false;
   const keepElement = inPlace;
   inPlace = false;
-  // Another station is sounding: load the new one on the spare element and let the old one play on
-  // until the new one starts (finishHandoff). A second switch while one is still loading loads the
-  // newer station on that same spare element.
-  if (!same && wasPlaying && !keepElement && !a.paused && a.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+  if (exact) {
+    // A Custom skip must not leave the previous song playing, and must not reopen a file
+    // whose header is already downloading.
+    if (outgoing) {
+      release(outgoing);
+      outgoing = null;
+    }
+    if (!sameUrl) {
+      for (const el of elements) if (el !== a && el.getAttribute('src')) release(el);
+    }
+  } else if (!same && wasPlaying && !keepElement && !a.paused && a.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+    // Another station is sounding: load the new one on the spare element and let the old one play on
+    // until the new one starts (finishHandoff). A second switch while one is still loading loads the
+    // newer station on that same spare element.
     if (outgoing) release(outgoing);
     outgoing = a;
     const spare = elements.find((el) => el !== a);
@@ -362,20 +384,34 @@ export function tune(url: string, startSeconds: number): void {
     // In the foreground the static covers the switch, so the old station goes quiet at once.
     if (!document.hidden) outgoing.muted = true;
   }
-  a.loop = true;
+  a.loop = !exact;
+  // Same file, header still in flight: keep that download. loadedmetadata applies current.start.
+  if (exact && sameUrl && !haveMetadata) {
+    setPlaybackState('playing');
+    play();
+    watch();
+    return;
+  }
   if (same) {
-    // Already loaded (resume, or back at the live moment): just move to the right second.
+    const target = exact ? startSeconds : catchUp(startSeconds, 0, a.duration, true);
+    // The next clip in this same file is already under the playhead: do not seek.
+    if (exact && Math.abs(a.currentTime - target) <= 0.3) {
+      setPlaybackState(a.paused ? 'paused' : 'playing');
+      if (a.paused) play();
+      watch();
+      return;
+    }
     if (a.paused) {
       faded = false;
       setElementVolume(document.hidden ? volume : 0);
     }
-    a.currentTime = catchUp(startSeconds, 0, a.duration, true);
+    a.currentTime = target;
   } else {
     metadata = false;
     faded = false;
     setElementVolume(document.hidden ? volume : 0);
     a.dataset.url = url;
-    // The fragment starts the download at the live second instead of the beginning of the file.
+    // The fragment starts the download at the requested second instead of the beginning of the file.
     a.src = `${url}#t=${Math.max(0, Math.floor(startSeconds))}`;
   }
   // Keep the lock screen / notification showing this as playing while the new file loads, so the

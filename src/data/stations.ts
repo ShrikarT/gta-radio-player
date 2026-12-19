@@ -2,7 +2,7 @@
 // Where each station's audio file lives is in stations.json (the only source of file paths);
 // src/data/stations.test.ts checks that both list the same games and stations.
 
-export type GameId = 'gta1' | 'london' | 'gta2' | 'gta3' | 'vc' | 'lcs' | 'vcs' | 'sa' | 'iv' | 'ctw' | 'v' | 'vi';
+export type GameId = 'gta1' | 'london' | 'gta2' | 'gta3' | 'vc' | 'sa' | 'advance' | 'lcs' | 'vcs' | 'iv' | 'ctw' | 'v' | 'online' | 'vi';
 
 export interface Station {
   id: string;
@@ -138,6 +138,23 @@ export const games: Game[] = [
     ],
   },
   {
+    id: 'advance',
+    title: 'Grand Theft Auto Advance',
+    short: 'GTA Advance',
+    year: 2004,
+    // Looping tracks with no FM DJs. Logos are fan-made (public/logos/CREDITS.md).
+    stations: [
+      { id: 'jacking-in-hilltown', name: 'Jacking In Hilltown', duration: 73 },
+      { id: 'led', name: 'L.E.D.', duration: 127 },
+      { id: 'yellow-butter', name: 'Yellow Butter', duration: 108 },
+      { id: 'flymutha', name: 'Flymutha', duration: 86 },
+      { id: 'southpark', name: 'Southpark', duration: 113 },
+      { id: 'how-its-done', name: "How It's Done", duration: 114 },
+      { id: 'computer-lust', name: 'Computer Lust', duration: 108 },
+      { id: 'this-life', name: 'This Life', duration: 51 },
+    ],
+  },
+  {
     id: 'lcs',
     title: 'Grand Theft Auto: Liberty City Stories',
     short: 'Liberty City Stories',
@@ -194,7 +211,7 @@ export const games: Game[] = [
       { id: 'if99', name: 'IF99 International Funk', duration: 3412 },
       { id: 'tuff-gong-radio', name: 'Tuff Gong Radio', duration: 2828, skip: [[2374, 2828]] },
       { id: 'fusion-fm', name: 'Fusion FM', duration: 2709 },
-      { id: 'vladivostok-fm', name: 'Vladivostok FM', duration: 9880, skip: [[8459, 9880]] },
+      { id: 'vladivostok-fm', name: 'Vladivostok FM', duration: 8659 },
       { id: 'plr', name: 'Public Liberty Radio', duration: 3043 },
       { id: 'integrity-2-0', name: 'Integrity 2.0', duration: 3290 },
       { id: 'vice-city-fm', name: 'Vice City FM', duration: 8655, skip: [[6618, 8655]] },
@@ -229,7 +246,7 @@ export const games: Game[] = [
     stations: [
       { id: 'los-santos-rock-radio', name: 'Los Santos Rock Radio', duration: 16960, skip: [[8690, 16960]] },
       { id: 'non-stop-pop-fm', name: 'Non-Stop-Pop FM', duration: 13879, skip: [[9865, 13879]] },
-      { id: 'radio-los-santos', name: 'Radio Los Santos', duration: 21385, skip: [[8501, 21385]] },
+      { id: 'radio-los-santos', name: 'Radio Los Santos', duration: 21385, skip: [[13777, 21385]] },
       { id: 'channel-x', name: 'Channel X', duration: 5510, skip: [[2741, 5510]] },
       { id: 'wctr', name: 'West Coast Talk Radio', duration: 5816 },
       { id: 'rebel-radio', name: 'Rebel Radio', duration: 4959, skip: [[3099, 4959]] },
@@ -246,12 +263,30 @@ export const games: Game[] = [
       { id: 'vinewood-boulevard-radio', name: 'Vinewood Boulevard Radio', duration: 5537 },
       { id: 'the-lab', name: 'The Lab', duration: 3457 },
       { id: 'blonded-los-santos', name: 'blonded Los Santos 97.8 FM', duration: 6140 },
-      { id: 'los-santos-underground-radio', name: 'Los Santos Underground Radio', duration: 16735, skip: [[5422, 16735]] },
+      { id: 'los-santos-underground-radio', name: 'Los Santos Underground Radio', duration: 16735 },
       { id: 'ifruit-radio', name: 'iFruit Radio', duration: 5202 },
       { id: 'still-slipping', name: 'Still Slipping Los Santos', duration: 4365 },
-      { id: 'kult-fm', name: 'Kult FM 99.1', duration: 8412, skip: [[8262, 8412]] },
-      { id: 'music-locker', name: 'The Music Locker', duration: 27246, skip: [[24985, 25246]] },
-      { id: 'motomami', name: 'MOTOMAMI Los Santos', duration: 11760, skip: [[6907, 11760]] },
+      { id: 'kult-fm', name: 'Kult FM 99.1', duration: 8412, skip: [[8200, 8412]] },
+      { id: 'music-locker', name: 'The Music Locker', duration: 27246, skip: [[24984, 27246]] },
+      { id: 'motomami', name: 'MOTOMAMI Los Santos', duration: 11760, skip: [[6906, 11760]] },
+    ],
+  },
+  {
+    id: 'online',
+    title: 'Grand Theft Auto Online',
+    short: 'GTA Online',
+    year: 2013,
+    // Media Player plus the stations added in GTA Online. The GTA V list keeps them too, so those URLs stay put.
+    stations: [
+      { id: 'media-player', name: 'Media Player', duration: 24959 },
+      { id: 'the-lab', name: 'The Lab', duration: 3457 },
+      { id: 'blonded-los-santos', name: 'blonded Los Santos 97.8 FM', duration: 6140 },
+      { id: 'los-santos-underground-radio', name: 'Los Santos Underground Radio', duration: 16735 },
+      { id: 'ifruit-radio', name: 'iFruit Radio', duration: 5202 },
+      { id: 'still-slipping', name: 'Still Slipping Los Santos', duration: 4365 },
+      { id: 'kult-fm', name: 'Kult FM 99.1', duration: 8412, skip: [[8200, 8412]] },
+      { id: 'music-locker', name: 'The Music Locker', duration: 27246, skip: [[24984, 27246]] },
+      { id: 'motomami', name: 'MOTOMAMI Los Santos', duration: 11760, skip: [[6906, 11760]] },
     ],
   },
   {
@@ -282,6 +317,7 @@ export const games: Game[] = [
       { id: 'leonida-jazz-radio', name: 'Leonida Jazz Radio', duration: 10784 },
       { id: 'symphony-fm', name: 'Symphony FM', duration: 8230 },
       { id: 'the-vault-radio', name: 'The Vault Radio', duration: 5015 },
+      { id: 'thrillbilly-mud-club-radio', name: 'Thrillbilly Mud Club Radio', duration: 5021 },
       { id: 'wktt', name: 'WKTT', duration: 6306 },
       { id: 'the-wipe', name: 'The Wipe', duration: 12019 },
       // The hidden Haitian mixtape, then the five On Demand podcasts (every episode, back to back).

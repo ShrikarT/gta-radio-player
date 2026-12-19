@@ -28,19 +28,23 @@ const SETTING: Record<GameId, string> = {
   gta3: 'Liberty City',
   vc: 'Vice City',
   sa: 'the state of San Andreas',
+  advance: 'Liberty City',
   lcs: 'Liberty City',
   vcs: 'Vice City',
   iv: 'Liberty City',
   ctw: 'Liberty City',
   v: 'Los Santos and Blaine County',
+  online: 'Los Santos',
   vi: 'Leonida and Vice City',
 };
 
 /** What a game's stations play here, where it is not simply the full station recording. */
 const NOTE: Partial<Record<GameId, string>> = {
   iv: 'Includes the stations and songs added in Episodes from Liberty City.',
-  v: 'Includes the stations added in GTA Online updates.',
-  vi: 'Includes the two talk stations, WKTT and The Wipe, The Vault Radio, which is unlocked in The Vault nightclub, the unlockable mixtape The Sniper of La Perle, and the On Demand podcasts.',
+  advance: 'Eight looping tracks. No DJs or station idents.',
+  v: 'The GTA V stations. The GTA Online stations are also listed on their own.',
+  online: 'Media Player and the stations added in GTA Online updates. Those music stations are also under GTA V.',
+  vi: 'Includes Thrillbilly Mud Club Radio, the two talk stations WKTT and The Wipe, The Vault Radio, the mixtape The Sniper of La Perle, and the On Demand podcasts.',
   london: 'GTA London 1961 uses the same stations as GTA London 1969.',
 };
 
@@ -85,7 +89,7 @@ export const HOSTS: Record<string, string> = {
 export const hostsOf = (g: GameId, s: string): string | undefined => HOSTS[`${g}/${s}`];
 /** One extra line for a station whose recording needs explaining, keyed by game and station. */
 const NOTES: Record<string, string> = {
-  'iv/vladivostok-fm': 'It plays both the original 2008 playlist and the songs added in the 2018 update.',
+  'iv/vladivostok-fm': 'Includes the 2018 songs, including Pjanoo.',
 };
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const gameOf = (id: GameId): Game => games.find((g) => g.id === id)!;

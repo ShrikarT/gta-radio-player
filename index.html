@@ -9,6 +9,7 @@
          flashes on a refresh. style.css sets --ready to 1. */
       html { background: #000; color-scheme: dark; }
       body { margin: 0; opacity: var(--ready, 0); }
+      .custom-stage[hidden] { display: none !important; }
     </style>
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="application-name" content="GTA Radio" />
@@ -29,6 +30,12 @@
     <canvas id="static" class="static" aria-hidden="true"></canvas>
 
     <main class="hud" id="hud">
+      <div class="mode-switch" id="mode-switch">
+        <div class="mode-pill" role="group" aria-label="Playback mode">
+          <button type="button" id="mode-live" aria-pressed="true">Live</button>
+          <button type="button" id="mode-custom" aria-pressed="false">Custom</button>
+        </div>
+      </div>
       <header class="brand"><img src="/brand/logo-480.webp" alt="gta music" width="480" height="346" draggable="false" /></header>
       <div class="corner">
         <button type="button" class="legal-link" id="guide-link" aria-haspopup="dialog" aria-controls="guide">stations</button>
@@ -52,6 +59,212 @@
 
       <div class="volume" id="volume" role="slider" tabindex="0" aria-label="Volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100%" hidden>
         <div class="volume-track"><div class="volume-fill" id="volume-fill"></div></div>
+      </div>
+
+      <div class="custom-stage" id="custom-stage" hidden>
+        <div class="am-shell" id="custom-shell">
+          <header class="am-header" id="custom-header">
+            <div class="am-header-left">
+              <span class="am-brand-mark" aria-hidden="true">
+                <img src="/brand/logo-480.webp" alt="" width="480" height="346" decoding="async" draggable="false" />
+              </span>
+              <div class="am-view-switch" role="tablist" aria-label="Library view">
+                <button type="button" data-tab="list" class="on" role="tab" aria-selected="true">Station</button>
+                <button type="button" data-tab="mix" role="tab" aria-selected="false"><span id="custom-mix-tab-name">My Mixtape</span> <span id="custom-mix-count">0</span></button>
+                <button type="button" data-tab="next" class="am-tab-upnext" role="tab" aria-selected="false">Up Next <span id="custom-next-count"></span></button>
+              </div>
+              <button type="button" class="am-util-btn am-stations-btn" id="custom-stations-btn" data-act="toggle-stations" aria-expanded="false" aria-controls="custom-stations-pop" title="Switch radio station (or hold Q)">
+                <img id="custom-stations-logo" class="am-stations-logo" alt="" width="24" height="24" decoding="async" draggable="false" />
+                <span class="am-stations-label" id="custom-stations-label">Stations</span>
+                <svg class="am-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="am-header-mode" id="custom-mode-slot"></div>
+            <div class="am-top-actions">
+              <span class="am-bg-slot" id="custom-bg-slot"></span>
+              <button type="button" class="am-util-btn" id="custom-customize-btn" data-act="toggle-customize" aria-expanded="false" aria-controls="custom-customize-pop" title="Customize filters, DJ amount, and sleep timer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M14 5v4M4 12h4M12 12h8M8 10v4M4 17h12M20 17h0M16 15v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <span>Customize</span>
+              </button>
+              <button type="button" class="am-util-btn" id="custom-share" data-act="share" aria-label="Copy share link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="custom-share-label">Share</span>
+              </button>
+              <button type="button" class="am-util-btn am-util-icon" id="custom-minimize" data-act="toggle-minimize" aria-label="Minimize player" title="Minimize">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="am-workspace" id="custom-workspace">
+            <section class="am-sheet" aria-label="Custom playlist">
+              <div class="am-hero" id="custom-hero">
+                <div class="am-hero-art-wrap">
+                  <img id="custom-hero-logo" class="am-hero-art" alt="" width="400" height="400" decoding="async" draggable="false" />
+                </div>
+                <div class="am-hero-meta">
+                  <div class="am-hero-top">
+                    <div class="am-hero-titles">
+                      <div class="am-hero-kicker" id="custom-hero-kicker"></div>
+                      <h2 class="am-hero-title" id="custom-hero-title"></h2>
+                      <p class="am-hero-sub" id="custom-hero-sub"></p>
+                    </div>
+                    <div class="am-hero-actions">
+                      <button type="button" class="am-btn-play" id="custom-hero-play" data-act="hero-play">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+                        <span>Play</span>
+                      </button>
+                      <button type="button" class="am-btn-glass" id="custom-hero-shuffle" data-act="hero-shuffle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M21 3l-7 7M4 18h3.2c1.8 0 2.9-.9 4.2-2.6M16 21h5v-5M21 21l-7-7M4 6h3.2c1.8 0 2.9.9 4.2 2.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>Shuffle</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="am-quick-row" id="custom-quick-row">
+                    <div class="am-quick-chips" role="group" aria-label="Quick filter">
+                      <button type="button" data-quick="all" class="on" aria-pressed="true">All</button>
+                      <button type="button" data-quick="songs" aria-pressed="false">Songs</button>
+                      <button type="button" data-quick="dj" aria-pressed="false">DJs</button>
+                      <button type="button" data-quick="breaks" aria-pressed="false">Breaks</button>
+                    </div>
+                    <p class="custom-counts" id="custom-counts"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="am-table-head" id="custom-table-head" aria-hidden="true">
+                <span>#</span>
+                <span>Title</span>
+                <span class="am-th-dur">Time</span>
+                <span class="am-th-acts"></span>
+              </div>
+              <div class="custom-list" id="custom-list"></div>
+              <input type="file" id="custom-mix-file" accept=".json,application/json" hidden />
+            </section>
+
+            <aside class="am-upnext" id="custom-upnext" aria-label="Up Next">
+              <div class="am-upnext-head">
+                <div class="am-upnext-title-group">
+                  <h3>Up Next</h3>
+                  <span class="am-upnext-badge" id="custom-upnext-badge" hidden>0</span>
+                </div>
+                <button type="button" class="am-clear-btn" id="custom-clear-queue" data-act="clear-upnext" disabled>Clear</button>
+              </div>
+              <div class="am-upnext-scroll" id="custom-upnext-scroll"></div>
+            </aside>
+          </div>
+
+          <div class="am-player" id="custom-player" role="region" aria-label="Mini player">
+            <div class="am-player-transport">
+              <button type="button" class="custom-icon custom-shuffle" id="custom-shuffle" aria-label="Shuffle" aria-pressed="false"></button>
+              <button type="button" class="custom-icon" id="custom-prev" aria-label="Previous"></button>
+              <button type="button" class="custom-icon custom-play" id="custom-play" aria-label="Pause"></button>
+              <button type="button" class="custom-icon" id="custom-next" aria-label="Next"></button>
+              <button type="button" class="custom-icon custom-repeat" id="custom-repeat" aria-label="Repeat: All" title="Repeat: All (R)"></button>
+            </div>
+            <div class="am-player-center">
+              <img id="custom-logo" class="custom-logo" alt="" width="120" height="120" decoding="async" draggable="false" />
+              <div class="am-player-meta">
+                <div class="am-player-titles">
+                  <div class="custom-track" id="custom-title"></div>
+                  <div class="custom-loading" id="custom-loading" hidden>Loading…</div>
+                  <div class="custom-artist" id="custom-artist"></div>
+                  <div class="custom-station-line sr-only" id="custom-station"></div>
+                </div>
+                <div class="custom-seek">
+                  <span id="custom-elapsed">0:00</span>
+                  <div class="custom-progress" id="custom-progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" tabindex="0">
+                    <span class="custom-fill" id="custom-fill"></span>
+                  </div>
+                  <span id="custom-total">0:00</span>
+                </div>
+                <div class="sr-only" id="custom-time"></div>
+              </div>
+            </div>
+            <div class="am-player-utils">
+              <button type="button" class="custom-icon" id="custom-heart" aria-label="Heart"></button>
+              <button type="button" class="custom-icon am-upnext-btn" id="custom-upnext-toggle" data-act="toggle-upnext" aria-label="Toggle Up Next" aria-pressed="true" title="Up Next"></button>
+              <div class="am-vol-wrap" id="custom-vol-wrap" hidden>
+                <button type="button" class="custom-icon am-vol-btn" id="custom-vol-mute" data-act="toggle-mute" aria-label="Mute"></button>
+                <div class="am-vol-slider" id="custom-vol-slider" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <div class="am-vol-fill" id="custom-vol-fill"></div>
+                </div>
+              </div>
+              <button type="button" class="custom-icon am-min-btn" id="custom-min-toggle" data-act="toggle-minimize" aria-label="Minimize player" title="Minimize"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="am-popover" id="custom-customize-pop" hidden>
+          <div class="custom-pills" id="custom-pills">
+            <div class="am-pop-section" id="custom-presets-wrap">
+              <span class="am-pop-label">Broadcast</span>
+              <div class="custom-pill-group" id="custom-presets">
+                <button type="button" data-set="filter:full" aria-pressed="true">Full radio</button>
+                <button type="button" data-set="filter:songs-dj" aria-pressed="false">Songs + DJ</button>
+                <button type="button" data-set="filter:songs" aria-pressed="false">Songs only</button>
+              </div>
+            </div>
+            <div class="am-pop-section" id="custom-breaks-wrap">
+              <span class="am-pop-label">Include clips</span>
+              <div class="custom-pill-group" id="custom-breaks">
+                <button type="button" data-break="dj" aria-pressed="true">DJ</button>
+                <button type="button" data-break="ads" aria-pressed="true">Ads</button>
+                <button type="button" data-break="ids" aria-pressed="true">IDs</button>
+                <button type="button" data-break="promos" aria-pressed="true">Promos/Skits</button>
+              </div>
+            </div>
+            <p class="custom-filter-note" id="custom-filter-note" hidden>Full broadcast · all clips included</p>
+            <div class="am-pop-section">
+              <span class="am-pop-label">Options</span>
+              <div class="custom-pill-group" id="custom-tools">
+                <div class="custom-menu-wrap" id="custom-dj-wrap" hidden>
+                  <button type="button" class="custom-select-pill" id="custom-dj-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="custom-dj-menu">
+                    <span>DJ Amount</span>
+                    <b id="custom-dj-value">A lot</b>
+                    <svg class="am-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="custom-menu" id="custom-dj-menu" role="listbox" aria-label="DJ amount in shuffle" hidden>
+                    <button type="button" role="option" data-dj-opt="none" aria-selected="false">None</button>
+                    <button type="button" role="option" data-dj-opt="some" aria-selected="false">Some</button>
+                    <button type="button" role="option" data-dj-opt="a-lot" aria-selected="true">A lot</button>
+                  </div>
+                </div>
+                <div class="custom-menu-wrap" id="custom-sleep-wrap">
+                  <button type="button" class="custom-select-pill" id="custom-sleep-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="custom-sleep-menu">
+                    <span id="custom-sleep-label">Sleep</span>
+                    <b id="custom-sleep-value">Off</b>
+                    <svg class="am-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="custom-menu" id="custom-sleep-menu" role="listbox" aria-label="Sleep timer" hidden>
+                    <button type="button" role="option" data-sleep-opt="off" aria-selected="true">Off</button>
+                    <button type="button" role="option" data-sleep-opt="15" aria-selected="false">15m</button>
+                    <button type="button" role="option" data-sleep-opt="30" aria-selected="false">30m</button>
+                    <button type="button" role="option" data-sleep-opt="45" aria-selected="false">45m</button>
+                    <button type="button" role="option" data-sleep-opt="60" aria-selected="false">60m</button>
+                    <button type="button" role="option" data-sleep-opt="end-of-song" aria-selected="false">End of song</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="am-stations-pop" id="custom-stations-pop" role="dialog" aria-label="Choose a radio station" hidden>
+          <div class="am-stations-head">
+            <button type="button" class="am-util-btn am-util-icon am-sg-arrow" id="custom-sg-prev" aria-label="Scroll games left" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="am-stations-games" id="custom-stations-games" role="tablist" aria-label="Games"></div>
+            <button type="button" class="am-util-btn am-util-icon am-sg-arrow" id="custom-sg-next" aria-label="Scroll games right" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="am-util-btn am-util-icon am-stations-close" id="custom-stations-close" data-act="close-stations" aria-label="Close station picker">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="am-station-grid" id="custom-station-grid"></div>
+        </div>
       </div>
     </main>
 
@@ -86,6 +299,8 @@
       </article>
     </div>
 
+    <audio id="custom-warm" preload="none" aria-hidden="true"></audio>
+    <audio id="custom-warm-prev" preload="none" aria-hidden="true"></audio>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
